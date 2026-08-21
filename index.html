@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>加密趋势监控</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-copy">
+        <p class="eyebrow">DMI 多周期监�?/p>
+        <h1>加密趋势监控</h1>
+      </div>
+    </div>
+
+    <div class="header-actions" aria-label="状态和扫描控制">
+      <div class="status-pill">
+        <span class="status-dot" id="connDot"></span>
+        <span id="connTxt">连接�?/span>
+      </div>
+      <div class="status-pill">
+        <span>更新时间</span>
+        <strong id="lastUpd">--</strong>
+      </div>
+      <label class="select-wrap" for="topN">
+        <span>币池</span>
+        <select id="topN">
+          <option value="50">成交额前 50</option>
+          <option value="100" selected>成交额前 100</option>
+          <option value="200">成交额前 200</option>
+          <option value="all">全部币种</option>
+        </select>
+      </label>
+      <button class="icon-button primary" id="refreshBtn" type="button" title="刷新价格并重新扫�?DMI">
+        <svg class="icon" id="refreshIco" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.5 12a8.5 8.5 0 1 1-2.5-6.01M20.5 4.5v5.5H15"/>
+        </svg>
+        <span id="refreshTxt">重新扫描</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="summary-grid" aria-label="市场概览">
+      <article class="metric">
+        <span class="metric-label">币种总数</span>
+        <strong class="metric-value" id="sTotal">--</strong>
+        <span class="metric-note">USDT 现货交易�?/span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">多头</span>
+        <strong class="metric-value bullish" id="sBull">--</strong>
+        <span class="metric-note" id="sBullPct">--</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">空头</span>
+        <strong class="metric-value bearish" id="sBear">--</strong>
+        <span class="metric-note" id="sBearPct">--</span>
+      </article>
+      <article class="metric">
+        <span class="metric-label">中�?/span>
+        <strong class="metric-value neutral" id="sNeut">--</strong>
+        <span class="metric-note" id="sNeutPct">--</span>
+      </article>
+      <article class="metric wide">
+        <span class="metric-label">平均市场�?/span>
+        <strong class="metric-value" id="sAvg">--</strong>
+        <span class="metric-note" id="sAvgTag">--</span>
+      </article>
+      <article class="metric accent-bull">
+        <span class="metric-label">最强多�?/span>
+        <strong class="metric-value bullish" id="sTopBull">--</strong>
+        <span class="metric-note" id="sTopBullSub">--</span>
+      </article>
+      <article class="metric accent-bear">
+        <span class="metric-label">最强空�?/span>
+        <strong class="metric-value bearish" id="sTopBear">--</strong>
+        <span class="metric-note" id="sTopBearSub">--</span>
+      </article>
+    </section>
+
+    <section class="market-strip" aria-label="市场宽度和板块强�?>
+      <div class="breadth-panel">
+        <div class="strip-head">
+          <span>市场宽度</span>
+          <strong id="breadthText">等待扫描</strong>
+        </div>
+        <div class="breadth-bar" aria-hidden="true">
+          <i class="breadth-bull" id="breadthBull"></i>
+          <i class="breadth-neut" id="breadthNeut"></i>
+          <i class="breadth-bear" id="breadthBear"></i>
+        </div>
+      </div>
+      <div class="sector-panel">
+        <div class="strip-head">
+          <span>板块强度</span>
+          <strong>平均趋势�?/strong>
+        </div>
+        <div class="sector-heat" id="sectorHeat">
+          <span class="sector-placeholder">等待扫描</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-row" aria-label="筛选和搜索">
+      <label class="search-box" for="search">
+        <svg class="icon subtle" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-4-4"></path>
+        </svg>
+        <input id="search" type="search" placeholder="搜索币种，例�?BTC / SOL / LINK" autocomplete="off">
+      </label>
+
+      <div class="segmented" role="group" aria-label="趋势筛�?>
+        <button class="segment is-active" data-f="all" type="button">全部</button>
+        <button class="segment" data-f="bull" type="button"><span class="mini-dot bull"></span>多头</button>
+        <button class="segment" data-f="bear" type="button"><span class="mini-dot bear"></span>空头</button>
+        <button class="segment" data-f="neut" type="button"><span class="mini-dot neut"></span>中�?/button>
+        <button class="segment" data-f="opp" type="button"><span class="mini-dot cyan"></span>机会</button>
+        <button class="segment" data-f="fresh" type="button"><span class="mini-dot fresh"></span>启动</button>
+        <button class="segment" data-f="volume" type="button"><span class="mini-dot blue"></span>放量</button>
+      </div>
+
+      <label class="select-wrap control-select" for="sectorSel">
+        <span>板块</span>
+        <select id="sectorSel">
+          <option value="all">全部板块</option>
+        </select>
+      </label>
+
+      <div class="scan-status" aria-live="polite">
+        <span id="scanTxt">待命</span>
+        <div class="scan-track"><i id="scanFill"></i></div>
+      </div>
+    </section>
+
+    <section class="table-panel" aria-label="币种趋势列表">
+      <div class="table-scroll">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th data-k="sym">币种<span class="arrow"></span></th>
+              <th data-k="price">实时价格<span class="arrow"></span></th>
+              <th data-k="signal">信号<span class="arrow"></span></th>
+              <th data-k="stage">阶段<span class="arrow"></span></th>
+              <th data-k="adx">ADX<span class="arrow"></span></th>
+              <th data-k="rvol">量能<span class="arrow"></span></th>
+              <th data-k="tf0">15分钟<span class="arrow"></span></th>
+              <th data-k="tf1">1小时<span class="arrow"></span></th>
+              <th data-k="tf2">4小时<span class="arrow"></span></th>
+              <th data-k="tf3">日线<span class="arrow"></span></th>
+              <th data-k="tf4">周线<span class="arrow"></span></th>
+              <th data-k="score">趋势评分<span class="arrow"></span></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="empty-state" id="empty" hidden>没有找到符合当前条件的币种�?/div>
+    </section>
+
+    <footer class="footnote">
+      <span>DMI(14) Wilder</span>
+      <span>多头�?DI &gt; -DI �?+DI &gt; ADX</span>
+      <span>空头�?DI &gt; +DI �?-DI &gt; ADX</span>
+      <span>权重�?5分钟 10% / 1小时 15% / 4小时 25% / 日线 30% / 周线 20%</span>
+      <span>数据源：Binance Spot USDT，自定义监控币池</span>
+    </footer>
+  </main>
+
+  <script src="sectors.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
