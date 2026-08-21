@@ -43,10 +43,10 @@ const SECTOR_LABELS = {
   "L1//L2": "公链 / L2",
   "LAUNCHPAD": "Launchpad",
   "LAUNCHPOOL": "Launchpool",
-  "LIQUID STAKING": "流动性质�?,
+  "LIQUID STAKING": "流动性质押",
   "MEGADROP": "Megadrop",
   "MEME": "Meme",
-  "METAVERSE": "元宇�?,
+  "METAVERSE": "元宇宙",
   "NFT": "NFT",
   "PAYMENTS": "支付",
   "POLKADOT": "Polkadot",
@@ -61,7 +61,7 @@ const SECTOR_LABELS = {
 const BIAS_LABELS = {
   bull: ["is-bull", "多头"],
   bear: ["is-bear", "空头"],
-  neut: ["is-neut", "中�?],
+  neut: ["is-neut", "中性"],
   wait: ["is-wait", "等待"]
 };
 
@@ -273,12 +273,12 @@ function scoreOf(timeframes) {
 
 function scoreLabel(score) {
   if (score === null) return ["--", "var(--muted)"];
-  if (score >= 80) return ["强多�?, "var(--bull)"];
+  if (score >= 80) return ["强多头", "var(--bull)"];
   if (score >= 60) return ["多头", "var(--bull)"];
   if (score >= 51) return ["偏多", "var(--bull)"];
   if (score >= 41) return ["偏空", "var(--bear)"];
   if (score >= 21) return ["空头", "var(--bear)"];
-  return ["强空�?, "var(--bear)"];
+  return ["强空头", "var(--bear)"];
 }
 
 function barColor(score) {
@@ -383,7 +383,7 @@ function buildRows() {
       </td>
       <td class="price ${coin.dir}">$${fmtPrice(coin.price)}</td>
       <td class="signal"><div class="signal-box"><span class="signal-pill is-neut">等待</span><span class="signal-sub">--</span></div></td>
-      <td class="stage-cell"><div class="stage-box"><span class="stage-pill is-neut">扫描�?/span><span class="stage-sub">--</span></div></td>
+      <td class="stage-cell"><div class="stage-box"><span class="stage-pill is-neut">扫描中</span><span class="stage-sub">--</span></div></td>
       <td class="adx-cell"><div class="adx-box"><span class="adx-main">--</span><span class="adx-sub">--</span></div></td>
       <td class="volume-cell"><div class="volume-box"><span class="volume-main">${fmtCompact(coin.quoteVolume)}</span><span class="volume-sub">RVOL --</span></div></td>
       ${TFS.map((tf, index) => `<td class="tf" data-i="${index}"><span class="badge is-wait">等待</span></td>`).join("")}
@@ -391,7 +391,7 @@ function buildRows() {
         <div class="score-box">
           <div class="score-line">
             <span class="score-num">--/100</span>
-            <span class="score-tag">扫描�?/span>
+            <span class="score-tag">扫描中</span>
           </div>
           <div class="score-track"><i></i></div>
         </div>
@@ -416,8 +416,8 @@ function buildChartRow(coin) {
       <div class="chart-panel">
         <div class="chart-toolbar">
           <div class="chart-title">
-            <strong>${coin.sym} K线走�?/strong>
-            <span class="chart-meta" data-chart-meta="${coin.symbol}">选择周期后加载最�?${CHART_KLINE_LIMIT} 根K�?/span>
+            <strong>${coin.sym} K线走势</strong>
+            <span class="chart-meta" data-chart-meta="${coin.symbol}">选择周期后加载最近 ${CHART_KLINE_LIMIT} 根K线</span>
           </div>
           <div class="chart-legend" aria-label="均线指标">
             ${INDICATORS.map(item => `<span><i style="background:${item.color}"></i>${item.label}</span>`).join("")}
@@ -431,7 +431,7 @@ function buildChartRow(coin) {
         </div>
         <div class="chart-canvas-wrap">
           <canvas class="chart-canvas" data-chart-canvas="${coin.symbol}"></canvas>
-          <span class="chart-status" data-chart-status="${coin.symbol}">待加�?/span>
+          <span class="chart-status" data-chart-status="${coin.symbol}">待加载</span>
         </div>
       </div>
     </td>`;
@@ -456,15 +456,15 @@ function signalSnapshot(coin) {
   const cls = frame.bias === "bull" ? "is-bull" : frame.bias === "bear" ? "is-bear" : "is-neut";
 
   let label = "观望";
-  if (frame.bias === "bull") label = fresh ? "新多" : strong ? "强多" : "持续�?;
-  if (frame.bias === "bear") label = fresh ? "新空" : strong ? "强空" : "持续�?;
+  if (frame.bias === "bull") label = fresh ? "新多" : strong ? "强多" : "持续多";
+  if (frame.bias === "bear") label = fresh ? "新空" : strong ? "强空" : "持续空";
   if (frame.bias === "neut") label = volumeConfirm ? "放量震荡" : "震荡";
 
   const quality = (frame.adx || 0) + Math.max(0, spread || 0) + Math.max(0, adxSlope) * 4 + (volumeConfirm ? 8 : 0) + (fresh ? 6 : 0);
   return {
     label,
     cls,
-    sub: `${frame.age || 0}�?/ DI ${Math.abs(frame.diSpread || 0).toFixed(1)}`,
+    sub: `${frame.age || 0}根 / DI ${Math.abs(frame.diSpread || 0).toFixed(1)}`,
     score: quality,
     fresh,
     volumeConfirm,
@@ -474,7 +474,7 @@ function signalSnapshot(coin) {
 
 function resonanceSnapshot(coin) {
   if (coin.tf.some(frame => !frame || frame.bias === "wait")) {
-    return { label: "扫描�?, cls: "is-neut", sub: "--", score: 0, fresh: false, opportunity: false };
+    return { label: "扫描中", cls: "is-neut", sub: "--", score: 0, fresh: false, opportunity: false };
   }
 
   const frames = coin.tf.map((frame, index) => {
@@ -504,7 +504,7 @@ function resonanceSnapshot(coin) {
     const mature = limiter.age >= 13 || limiter.ageMs >= 24 * 60 * 60 * 1000;
     const fading = mature && (avgSlope === null || avgSlope <= 0.15) && (avgRvol === null || avgRvol < 1.05);
     const longRun = limiter.age >= 21 || limiter.ageMs >= 3 * 24 * 60 * 60 * 1000;
-    const side = direction === "bull" ? "�? : "�?;
+    const side = direction === "bull" ? "多" : "空";
     let label = `持续${side}`;
     let cls = direction === "bull" ? "is-bull" : "is-bear";
     let score = 82;
@@ -527,7 +527,7 @@ function resonanceSnapshot(coin) {
     return {
       label,
       cls,
-      sub: `共振�?{fmtDuration(limiter.ageMs)} / ${limiter.tf.label}${limiter.age}根`,
+      sub: `共振≤${fmtDuration(limiter.ageMs)} / ${limiter.tf.label}${limiter.age}根`,
       score,
       fresh,
       early,
@@ -540,14 +540,14 @@ function resonanceSnapshot(coin) {
     };
   }
 
-  const leader = bullCount >= bearCount ? { bias: "bull", count: bullCount, name: "�? } : { bias: "bear", count: bearCount, name: "�? };
+  const leader = bullCount >= bearCount ? { bias: "bull", count: bullCount, name: "多" } : { bias: "bear", count: bearCount, name: "空" };
   if (leader.count === TFS.length - 1) {
     const aligned = frames.filter(frame => frame.bias === leader.bias);
     const limiter = aligned.reduce((latest, frame) => frame.ageMs < latest.ageMs ? frame : latest, aligned[0]);
     return {
       label: `临近${leader.name}`,
       cls: leader.bias === "bull" ? "is-bull" : "is-bear",
-      sub: `${leader.count}/5 / �?档`,
+      sub: `${leader.count}/5 / 差1档`,
       score: limiter.age <= 2 ? 74 : 58,
       fresh: false,
       opportunity: false,
@@ -560,7 +560,7 @@ function resonanceSnapshot(coin) {
   return {
     label: "分歧",
     cls: "is-neut",
-    sub: `�?{bullCount} / �?{bearCount} / �?{neutCount}`,
+    sub: `多${bullCount} / 空${bearCount} / 中${neutCount}`,
     score: 18 + Math.max(bullCount, bearCount) * 6,
     fresh: false,
     opportunity: false,
@@ -599,7 +599,7 @@ function paintAdx(coin) {
     return;
   }
   const slope = frame.adxSlope || 0;
-  const arrow = slope > 0.4 ? "�? : slope < -0.4 ? "�? : "�?;
+  const arrow = slope > 0.4 ? "↗" : slope < -0.4 ? "↘" : "→";
   const hot = frame.adx >= 25 && slope > 0 ? " is-hot" : "";
   td.innerHTML = `<div class="adx-box"><span class="adx-main${hot}">${frame.adx.toFixed(1)} ${arrow}</span><span class="adx-sub">斜率 ${slope >= 0 ? "+" : ""}${slope.toFixed(1)}</span></div>`;
 }
@@ -618,7 +618,7 @@ function paintTimeframe(coin, index) {
   const bias = data ? data.bias : "wait";
   const [className, text] = BIAS_LABELS[bias];
   const title = data && data.pdi !== undefined
-    ? `+DI ${data.pdi.toFixed(1)} / -DI ${data.mdi.toFixed(1)} / ADX ${data.adx.toFixed(1)} / 持续 ${data.age || 0} �?/ RVOL ${Number.isFinite(data.volRatio) ? data.volRatio.toFixed(2) : "--"}`
+    ? `+DI ${data.pdi.toFixed(1)} / -DI ${data.mdi.toFixed(1)} / ADX ${data.adx.toFixed(1)} / 持续 ${data.age || 0} 根 / RVOL ${Number.isFinite(data.volRatio) ? data.volRatio.toFixed(2) : "--"}`
     : "";
   td.innerHTML = `<span class="badge ${className}" title="${title}">${text}</span>`;
 }
@@ -709,15 +709,15 @@ function updateChartMeta(coin, bars) {
   if (!first || !last) return;
 
   const changePct = first.open ? 100 * (last.close - first.open) / first.open : 0;
-  const manualScale = coin.chartPriceScales.has(coin.chartInterval) ? " / 手动价格�? : "";
-  meta.textContent = `${CHART_INTERVAL_LABELS[coin.chartInterval]} / 可见 ${visible.length} �?/ ${formatChartTime(first.time)} - ${formatChartTime(last.time)} / 区间 ${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%${manualScale}`;
+  const manualScale = coin.chartPriceScales.has(coin.chartInterval) ? " / 手动价格轴" : "";
+  meta.textContent = `${CHART_INTERVAL_LABELS[coin.chartInterval]} / 可见 ${visible.length} 根 / ${formatChartTime(first.time)} - ${formatChartTime(last.time)} / 区间 ${changePct >= 0 ? "+" : ""}${changePct.toFixed(2)}%${manualScale}`;
   meta.style.color = changePct >= 0 ? "var(--bull)" : "var(--bear)";
 }
 
 async function loadChart(coin) {
   const interval = coin.chartInterval;
   const { canvas, status } = chartEls(coin);
-  status.textContent = "加载�?;
+  status.textContent = "加载中";
 
   try {
     if (!coin.chartCache.has(interval)) {
@@ -730,7 +730,7 @@ async function loadChart(coin) {
     updateChartMeta(coin, bars);
     status.textContent = "";
   } catch (error) {
-    status.textContent = "K线加载失�?;
+    status.textContent = "K线加载失败";
     chartEls(coin).meta.textContent = "请检查网络或稍后重试";
     chartEls(coin).meta.style.color = "var(--muted)";
   }
@@ -990,7 +990,7 @@ function drawKlineChart(canvas, bars, view, priceScale = null, crosshair = null,
   ctx.fillStyle = "#7b91a3";
   ctx.textAlign = "right";
   ctx.textBaseline = "top";
-  ctx.fillText(`�?${fmtCompact(maxVolume)}`, pad.left - 8, volumeTop + 2);
+  ctx.fillText(`量 ${fmtCompact(maxVolume)}`, pad.left - 8, volumeTop + 2);
 
   visibleBars.forEach((bar, index) => {
     const x = pad.left + step * index + step / 2;
@@ -1216,8 +1216,8 @@ async function scan() {
   const button = $("refreshBtn");
   button.disabled = true;
   button.classList.add("is-busy");
-  $("refreshTxt").textContent = "扫描�?;
-  $("scanTxt").textContent = "扫描�?;
+  $("refreshTxt").textContent = "扫描中";
+  $("scanTxt").textContent = "扫描中";
 
   const jobs = [];
   coins.forEach(coin => TFS.forEach((tf, index) => jobs.push({ coin, index, tf })));
@@ -1287,7 +1287,7 @@ async function pollPrices() {
 
     setConnection("ok", "实时连接");
   } catch (error) {
-    setConnection("err", "重连�?);
+    setConnection("err", "重连中");
   }
 }
 
@@ -1298,7 +1298,7 @@ function renderBreadth(bullCount, bearCount, neutCount, total) {
   $("breadthBull").style.width = `${bullPct}%`;
   $("breadthNeut").style.width = `${neutPct}%`;
   $("breadthBear").style.width = `${bearPct}%`;
-  $("breadthText").textContent = total ? `�?${bullPct.toFixed(0)}% / �?${neutPct.toFixed(0)}% / �?${bearPct.toFixed(0)}%` : "等待扫描";
+  $("breadthText").textContent = total ? `多 ${bullPct.toFixed(0)}% / 中 ${neutPct.toFixed(0)}% / 空 ${bearPct.toFixed(0)}%` : "等待扫描";
 }
 
 function renderSectorHeat(scored) {
@@ -1423,7 +1423,7 @@ function applyView() {
 
   $("empty").hidden = visible > 0;
   document.querySelectorAll("thead th").forEach(th => {
-    th.querySelector(".arrow").textContent = th.dataset.k === sortKey ? (sortDir === 1 ? "�? : "�?) : "";
+    th.querySelector(".arrow").textContent = th.dataset.k === sortKey ? (sortDir === 1 ? "↑" : "↓") : "";
   });
 }
 
@@ -1533,7 +1533,7 @@ async function boot() {
     setConnection("err", "无法连接 Binance API");
     $("tbody").innerHTML = "";
     $("empty").hidden = false;
-    $("empty").textContent = "无法连接 Binance API。请检查网络、代理或浏览器访问权限后刷新页面�?;
+    $("empty").textContent = "无法连接 Binance API。请检查网络、代理或浏览器访问权限后刷新页面。";
   }
 }
 

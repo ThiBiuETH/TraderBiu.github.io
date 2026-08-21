@@ -11,7 +11,7 @@
   <header class="app-header">
     <div class="brand">
       <div class="brand-copy">
-        <p class="eyebrow">DMI 多周期监�?/p>
+        <p class="eyebrow">DMI 多周期监控</p>
         <h1>加密趋势监控</h1>
       </div>
     </div>
@@ -19,7 +19,7 @@
     <div class="header-actions" aria-label="状态和扫描控制">
       <div class="status-pill">
         <span class="status-dot" id="connDot"></span>
-        <span id="connTxt">连接�?/span>
+        <span id="connTxt">连接中</span>
       </div>
       <div class="status-pill">
         <span>更新时间</span>
@@ -34,7 +34,7 @@
           <option value="all">全部币种</option>
         </select>
       </label>
-      <button class="icon-button primary" id="refreshBtn" type="button" title="刷新价格并重新扫�?DMI">
+      <button class="icon-button primary" id="refreshBtn" type="button" title="刷新价格并重新扫描 DMI">
         <svg class="icon" id="refreshIco" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20.5 12a8.5 8.5 0 1 1-2.5-6.01M20.5 4.5v5.5H15"/>
         </svg>
@@ -48,7 +48,7 @@
       <article class="metric">
         <span class="metric-label">币种总数</span>
         <strong class="metric-value" id="sTotal">--</strong>
-        <span class="metric-note">USDT 现货交易�?/span>
+        <span class="metric-note">USDT 现货交易对</span>
       </article>
       <article class="metric">
         <span class="metric-label">多头</span>
@@ -61,28 +61,28 @@
         <span class="metric-note" id="sBearPct">--</span>
       </article>
       <article class="metric">
-        <span class="metric-label">中�?/span>
+        <span class="metric-label">中性</span>
         <strong class="metric-value neutral" id="sNeut">--</strong>
         <span class="metric-note" id="sNeutPct">--</span>
       </article>
       <article class="metric wide">
-        <span class="metric-label">平均市场�?/span>
+        <span class="metric-label">平均市场分</span>
         <strong class="metric-value" id="sAvg">--</strong>
         <span class="metric-note" id="sAvgTag">--</span>
       </article>
       <article class="metric accent-bull">
-        <span class="metric-label">最强多�?/span>
+        <span class="metric-label">最强多头</span>
         <strong class="metric-value bullish" id="sTopBull">--</strong>
         <span class="metric-note" id="sTopBullSub">--</span>
       </article>
       <article class="metric accent-bear">
-        <span class="metric-label">最强空�?/span>
+        <span class="metric-label">最强空头</span>
         <strong class="metric-value bearish" id="sTopBear">--</strong>
         <span class="metric-note" id="sTopBearSub">--</span>
       </article>
     </section>
 
-    <section class="market-strip" aria-label="市场宽度和板块强�?>
+    <section class="market-strip" aria-label="市场宽度和板块强度">
       <div class="breadth-panel">
         <div class="strip-head">
           <span>市场宽度</span>
@@ -97,7 +97,7 @@
       <div class="sector-panel">
         <div class="strip-head">
           <span>板块强度</span>
-          <strong>平均趋势�?/strong>
+          <strong>平均趋势分</strong>
         </div>
         <div class="sector-heat" id="sectorHeat">
           <span class="sector-placeholder">等待扫描</span>
@@ -111,14 +111,14 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-4-4"></path>
         </svg>
-        <input id="search" type="search" placeholder="搜索币种，例�?BTC / SOL / LINK" autocomplete="off">
+        <input id="search" type="search" placeholder="搜索币种，例如 BTC / SOL / LINK" autocomplete="off">
       </label>
 
-      <div class="segmented" role="group" aria-label="趋势筛�?>
+      <div class="segmented" role="group" aria-label="趋势筛选">
         <button class="segment is-active" data-f="all" type="button">全部</button>
         <button class="segment" data-f="bull" type="button"><span class="mini-dot bull"></span>多头</button>
         <button class="segment" data-f="bear" type="button"><span class="mini-dot bear"></span>空头</button>
-        <button class="segment" data-f="neut" type="button"><span class="mini-dot neut"></span>中�?/button>
+        <button class="segment" data-f="neut" type="button"><span class="mini-dot neut"></span>中性</button>
         <button class="segment" data-f="opp" type="button"><span class="mini-dot cyan"></span>机会</button>
         <button class="segment" data-f="fresh" type="button"><span class="mini-dot fresh"></span>启动</button>
         <button class="segment" data-f="volume" type="button"><span class="mini-dot blue"></span>放量</button>
@@ -159,14 +159,14 @@
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div class="empty-state" id="empty" hidden>没有找到符合当前条件的币种�?/div>
+      <div class="empty-state" id="empty" hidden>没有找到符合当前条件的币种。</div>
     </section>
 
     <footer class="footnote">
       <span>DMI(14) Wilder</span>
-      <span>多头�?DI &gt; -DI �?+DI &gt; ADX</span>
-      <span>空头�?DI &gt; +DI �?-DI &gt; ADX</span>
-      <span>权重�?5分钟 10% / 1小时 15% / 4小时 25% / 日线 30% / 周线 20%</span>
+      <span>多头：+DI &gt; -DI 且 +DI &gt; ADX</span>
+      <span>空头：-DI &gt; +DI 且 -DI &gt; ADX</span>
+      <span>权重：15分钟 10% / 1小时 15% / 4小时 25% / 日线 30% / 周线 20%</span>
       <span>数据源：Binance Spot USDT，自定义监控币池</span>
     </footer>
   </main>
